@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}MyStore | {{ product.name }}{% endblock %}
+{% block content %}
+<section class="product-detail">
+  <div class="detail-media">
+    <img src="{{ product.image }}" alt="{{ product.name }}">
+  </div>
+  <div class="detail-copy">
+    <span class="eyebrow">{{ product.category }}</span>
+    <h1>{{ product.name }}</h1>
+    <div class="rating">★ {{ "%.1f"|format(product.rating) }}</div>
+    <p class="lead">{{ product.description }}</p>
+    <div class="price-row large">
+      <div>
+        <strong>₹{{ "{:,.0f}".format(product.price) }}</strong>
+        {% if product.original_price %}<span>₹{{ "{:,.0f}".format(product.original_price) }}</span>{% endif %}
+      </div>
+      <span class="stock {% if product.stock <= 5 %}danger{% endif %}">Stock: {{ product.stock }}</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn primary" href="{{ url_for('cart_add', product_id=product.id) }}">Add to Cart</a>
+      <a class="btn ghost" href="{{ url_for('shop') }}">Back to Shop</a>
+    </div>
+  </div>
+</section>
+
+{% if related %}
+<section class="section-head">
+  <div>
+    <span class="eyebrow">Related</span>
+    <h2>You may also like</h2>
+  </div>
+</section>
+<div class="product-grid">
+  {% for p in related %}
+  <article class="product-card">
+    <a href="{{ url_for('product_detail', product_id=p.id) }}" class="product-image-wrap">
+      <img src="{{ p.image }}" alt="{{ p.name }}">
+      <span class="badge">{{ p.category }}</span>
+    </a>
+    <div class="product-body">
+      <h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+      <div class="price-row">
+        <div><strong>₹{{ "{:,.0f}".format(p.price) }}</strong></div>
+        <a class="btn small" href="{{ url_for('cart_add', product_id=p.id) }}">Add</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

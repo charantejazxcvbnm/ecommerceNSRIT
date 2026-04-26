@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}MyStore | Orders{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Order history</span>
+    <h1>Placed orders</h1>
+  </div>
+</section>
+
+<div class="stack">
+  {% for order in orders %}
+  <article class="order-card">
+    <div class="order-top">
+      <div>
+        <h3>Order #{{ order.id }}</h3>
+        <p>{{ order.customer_name }} • {{ order.email }}</p>
+      </div>
+      <span class="status {{ order.status|lower }}">{{ order.status }}</span>
+    </div>
+    <div class="order-items">
+      {% for item in order_map[order.id] %}
+        <div class="mini-item">
+          <span>{{ item.name }} × {{ item.quantity }}</span>
+          <strong>₹{{ "{:,.0f}".format(item.price * item.quantity) }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="summary-row">
+      <span>Total</span>
+      <strong>₹{{ "{:,.0f}".format(order.total) }}</strong>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <h3>No orders yet</h3>
+    <p>Your order history will appear here after checkout.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

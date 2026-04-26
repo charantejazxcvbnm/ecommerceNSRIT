@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}MyStore | Admin{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <span class="eyebrow">Admin dashboard</span>
+    <h1>Inventory and order control</h1>
+  </div>
+</section>
+
+{% if login_only %}
+<div class="panel login-panel">
+  <h3>Admin login</h3>
+  <form class="form-grid" method="post">
+    <input name="email" type="email" placeholder="Admin email" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <button class="btn primary full" type="submit">Sign in</button>
+  </form>
+  <p class="muted">Use admin@shop.local / admin123</p>
+</div>
+{% else %}
+<div class="dashboard-grid">
+  <section class="panel">
+    <h3>Add product</h3>
+    <form class="form-grid" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="add_product">
+      <input name="name" placeholder="Product name" required>
+      <input name="category" placeholder="Category" required>
+      <input name="price" type="number" step="0.01" placeholder="Price" required>
+      <input name="original_price" type="number" step="0.01" placeholder="Original price">
+      <input name="stock" type="number" placeholder="Stock" required>
+      <input name="rating" type="number" step="0.1" min="0" max="5" placeholder="Rating" value="4.5">
+      <textarea name="description" rows="4" placeholder="Description" required></textarea>
+      <input name="image_url" placeholder="Image URL">
+      <input name="image_file" type="file" accept="image/*">
+      <button class="btn primary full" type="submit">Add product</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3>Low stock alerts</h3>
+    <div class="stack compact">
+      {% for p in low_stock %}
+      <div class="mini-item alert">
+        <span>{{ p.name }} ({{ p.stock }})</span>
+        <strong>{{ p.category }}</strong>
+      </div>
+      {% else %}
+      <p class="muted">No low-stock items.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <h3>Products</h3>
+  <div class="admin-table">
+    {% for p in products %}
+    <div class="admin-row">
+      <img src="{{ p.image }}" alt="{{ p.name }}">
+      <div class="grow">
+        <strong>{{ p.name }}</strong>
+        <span>{{ p.category }} • Stock {{ p.stock }} • ₹{{ "{:,.0f}".format(p.price) }}</span>
+      </div>
+      <form method="post">
+        <input type="hidden" name="action" value="delete_product">
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <button class="btn danger small" type="submit">Delete</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="muted">No products found.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h3>Orders</h3>
+  <div class="stack compact">
+    {% for order in orders %}
+    <article class="order-card tight">
+      <div class="order-top">
+        <div>
+          <strong>#{{ order.id }} · {{ order.customer_name }}</strong>
+          <p>{{ order.email }}</p>
+        </div>
+        <form method="post" class="status-form">
+          <input type="hidden" name="action" value="update_status">
+          <input type="hidden" name="order_id" value="{{ order.id }}">
+          <select name="status">
+            {% for s in ["Placed", "Processing", "Shipped", "Delivered"] %}
+              <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn small" type="submit">Save</button>
+        </form>
+      </div>
+      <div class="mini-items">
+        {% for item in order_map[order.id] %}
+        <div class="mini-item">
+          <span>{{ item.name }} × {{ item.quantity }}</span>
+          <strong>₹{{ "{:,.0f}".format(item.price * item.quantity) }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="summary-row">
+        <span>Total</span>
+        <strong>₹{{ "{:,.0f}".format(order.total) }}</strong>
+      </div>
+    </article>
+    {% else %}
+    <p class="muted">No orders yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
